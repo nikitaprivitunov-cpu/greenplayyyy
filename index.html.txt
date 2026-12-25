@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GREENPLAY — Видеоплатформа</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #080b08;
+    color: white;
+}
+
+header {
+    height: 75px;
+    background: #101510;
+    border-bottom: 1px solid #18351e;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5%;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    color: #39ff63;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.search {
+    width: 40%;
+    padding: 13px;
+    border-radius: 25px;
+    border: 1px solid #29452e;
+    background: #080b08;
+    color: white;
+    outline: none;
+}
+
+.upload-btn {
+    background: #39ff63;
+    color: black;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 25px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.upload-btn:hover {
+    background: #20d947;
+}
+
+.container {
+    padding: 30px 5%;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #858f85;
+    margin-bottom: 30px;
+}
+
+.videos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.video-card {
+    background: #111811;
+    border-radius: 13px;
+    overflow: hidden;
+    border: 1px solid #1b2b1d;
+    transition: 0.3s;
+}
+
+.video-card:hover {
+    transform: translateY(-5px);
+    border-color: #39ff63;
+}
+
+.video-card video {
+    width: 100%;
+    height: 175px;
+    object-fit: cover;
+    background: black;
+}
+
+.video-info {
+    padding: 15px;
+}
+
+.video-info h3 {
+    margin-bottom: 8px;
+    font-size: 17px;
+}
+
+.video-info p {
+    color: #929b92;
+    font-size: 13px;
+}
+
+.delete-btn {
+    background: #253126;
+    color: #ff6464;
+    border: none;
+    padding: 8px 12px;
+    margin-top: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.empty {
+    color: #858f85;
+    text-align: center;
+    margin-top: 70px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000c;
+    z-index: 20;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+.modal-content {
+    background: #111811;
+    border: 1px solid #39ff63;
+    padding: 30px;
+    border-radius: 15px;
+    width: 100%;
+    max-width: 430px;
+}
+
+.modal-content h2 {
+    color: #39ff63;
+    margin-bottom: 20px;
+}
+
+.modal-content input,
+.modal-content textarea {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    background: #080b08;
+    border: 1px solid #29452e;
+    color: white;
+    border-radius: 8px;
+}
+
+.modal-content input[type=file] {
+    font-size: 12px;
+}
+
+.modal-content button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.publish {
+    background: #39ff63;
+    color: black;
+}
+
+.close {
+    background: #293329;
+    color: white;
+    margin-left: 8px;
+}
+
+@media(max-width: 600px) {
+    header {
+        padding: 0 15px;
+        flex-wrap: wrap;
+        height: auto;
+        gap: 12px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .search {
+        width: 100%;
+        order: 3;
+    }
+
+    .container {
+        padding: 20px 15px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🟢 GREENPLAY</div>
+    <input class="search" id="search" placeholder="Поиск видео...">
+    <button class="upload-btn" onclick="openModal()">+ Загрузить</button>
+</header>
+
+<div class="container">
+    <h1>Популярные видео</h1>
+    <p class="subtitle">Смотри. Загружай. Делись.</p>
+
+    <div class="videos" id="videos"></div>
+    <div class="empty" id="empty">
+        Пока видео нет. Стань первым, кто загрузит ролик!
+    </div>
+</div>
+
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <h2>Загрузка видео</h2>
+
+        <input id="videoTitle" placeholder="Название видео">
+        <textarea id="videoDescription" placeholder="Описание видео"></textarea>
+        <input type="file" id="videoFile" accept="video/*">
+
+        <button class="publish" onclick="addVideo()">Опубликовать</button>
+        <button class="close" onclick="closeModal()">Закрыть</button>
+    </div>
+</div>
+
+<script>
+let videos = [];
+
+function openModal() {
+    document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+    document.getElementById("modal").style.display = "none";
+}
+
+function addVideo() {
+    const title = document.getElementById("videoTitle").value.trim();
+    const description = document.getElementById("videoDescription").value.trim();
+    const file = document.getElementById("videoFile").files[0];
+
+    if (!title || !file) {
+        alert("Введи название и выбери видео!");
+        return;
+    }
+
+    if (!file.type.startsWith("video/")) {
+        alert("Выбери видеофайл!");
+        return;
+    }
+
+    const video = {
+        id: Date.now(),
+        title,
+        description,
+        url: URL.createObjectURL(file)
+    };
+
+    videos.unshift(video);
+    renderVideos();
+
+    document.getElementById("videoTitle").value = "";
+    document.getElementById("videoDescription").value = "";
+    document.getElementById("videoFile").value = "";
+
+    closeModal();
+}
+
+function deleteVideo(id) {
+    const video = videos.find(v => v.id === id);
+
+    if (video) URL.revokeObjectURL(video.url);
+
+    videos = videos.filter(v => v.id !== id);
+    renderVideos();
+}
+
+function renderVideos() {
+    const container = document.getElementById("videos");
+    const empty = document.getElementById("empty");
+    const search = document.getElementById("search").value.toLowerCase();
+
+    container.innerHTML = "";
+
+    const filtered = videos.filter(v =>
+        v.title.toLowerCase().includes(search)
+    );
+
+    empty.style.display = filtered.length ? "none" : "block";
+
+    filtered.forEach(video => {
+        const card = document.createElement("div");
+        card.className = "video-card";
+
+        const player = document.createElement("video");
+        player.src = video.url;
+        player.controls = true;
+        player.preload = "metadata";
+
+        const info = document.createElement("div");
+        info.className = "video-info";
+
+        const title = document.createElement("h3");
+        title.textContent = video.title;
+
+        const description = document.createElement("p");
+        description.textContent = video.description;
+
+        const del = document.createElement("button");
+        del.className = "delete-btn";
+        del.textContent = "Удалить";
+        del.onclick = () => deleteVideo(video.id);
+
+        info.append(title, description, del);
+        card.append(player, info);
+        container.append(card);
+    });
+}
+
+document.getElementById("search").addEventListener("input", renderVideos);
+</script>
+
+</body>
+</html>
